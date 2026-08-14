@@ -28,29 +28,19 @@
   header{padding:34px 0 0;}
   header img{width:118px;height:auto;display:block;margin:0 auto;}
 
-  /* hero */
   .hero{padding:46px 0 54px;}
-  .eyebrow{
-    font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;
-    margin:0 0 26px;
-  }
-  h1{
-    font-size:clamp(40px,9vw,74px);line-height:.94;font-weight:700;letter-spacing:-0.02em;
-    text-transform:uppercase;margin:0 0 32px;
-  }
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;margin:0 0 26px;}
+  h1{font-size:clamp(40px,9vw,74px);line-height:.94;font-weight:700;letter-spacing:-0.02em;
+     text-transform:uppercase;margin:0 0 32px;}
   h1 span{display:block;color:var(--red);}
   .lede{font-size:clamp(19px,2.6vw,24px);line-height:1.4;font-weight:500;margin:0 auto 22px;max-width:22ch;}
   .goals{font-size:clamp(18px,2.4vw,22px);font-weight:700;line-height:1.4;margin:0 auto 20px;max-width:20ch;}
   .hero .tail{margin:0 auto;max-width:38ch;}
 
-  /* photo */
   .portrait{position:relative;width:236px;height:236px;margin:0 auto 30px;}
   .portrait img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;}
-  .portrait::before{
-    content:"";position:absolute;inset:-14px;border:2px solid var(--red);border-radius:50%;
-  }
+  .portrait::before{content:"";position:absolute;inset:-14px;border:2px solid var(--red);border-radius:50%;}
 
-  /* about */
   .about{padding:58px 0 60px;}
   .name{font-size:clamp(30px,5vw,44px);line-height:1;font-weight:700;text-transform:uppercase;
     letter-spacing:-0.01em;color:var(--red);margin:0 0 10px;}
@@ -59,10 +49,9 @@
   .label{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin:34px 0 12px;}
   .list{margin:0 auto;max-width:40ch;font-weight:500;}
 
-  /* form */
   .form-section{padding:56px 0 24px;}
   h2{font-size:clamp(26px,4.6vw,38px);line-height:1;font-weight:700;text-transform:uppercase;
-    letter-spacing:-0.01em;margin:0 0 18px;}
+     letter-spacing:-0.01em;margin:0 0 18px;}
   .intro{margin:0 auto 40px;max-width:44ch;}
   form{max-width:520px;margin:0 auto;}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;}
@@ -70,8 +59,7 @@
   label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px;}
   input,select,textarea{
     font-family:var(--stack);font-size:16px;color:var(--ink);background:#fff;text-align:center;
-    border:0;border-bottom:2px solid var(--line);padding:10px 4px;border-radius:0;
-    transition:border-color .18s;
+    border:0;border-bottom:2px solid var(--line);padding:10px 4px;border-radius:0;transition:border-color .18s;
   }
   select{appearance:none;-webkit-appearance:none;text-align-last:center;cursor:pointer;}
   textarea{resize:vertical;min-height:76px;text-align:center;}
@@ -97,6 +85,8 @@
   footer p{font-size:13.5px;margin:0 0 6px;}
   footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--red);}
   footer a:hover{color:var(--red);}
+
+  .sink{position:absolute;width:0;height:0;border:0;visibility:hidden;}
 
   @media (max-width:600px){
     .row{grid-template-columns:1fr;}
@@ -153,7 +143,10 @@
     <h2>Let's get started</h2>
     <p class="intro">Leave your details and I will get in touch to arrange a face to face chat. We will talk through where you are now and work out the best way forward, whether that is personal training or just some honest advice to get you moving again.</p>
 
-    <form id="leadForm" novalidate>
+    <iframe name="va_sink" id="va_sink" class="sink" title="submission"></iframe>
+
+    <form id="leadForm" action="https://script.google.com/macros/s/AKfycbyBSvzZgZDZOpKmzgAxGbMyjagCMTpNN0Fk5mJc_DJQo3kkdsNAakijjqlzRa6rrZCzqw/exec" method="POST" target="va_sink" novalidate>
+      <input type="hidden" name="submitted" id="submitted">
       <div class="row">
         <div class="field">
           <label for="first_name">First name</label>
@@ -233,33 +226,35 @@
 </div>
 
 <script>
-  var SHEET_URL = "https://script.google.com/macros/s/AKfycbxboOlKwv_VX0GMfBQJ9N_nGn0aEI2ToD25A9K9AiuQ_lavk07a0qjImK1p-nGUhB1h/exec";
-
   var form = document.getElementById('leadForm');
   var btn = document.getElementById('submitBtn');
   var errorMsg = document.getElementById('errorMsg');
+  var sink = document.getElementById('va_sink');
+  var sent = false;
 
   form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
     if (!form.checkValidity()) {
+      ev.preventDefault();
       errorMsg.style.display = 'block';
       var bad = form.querySelector(':invalid');
       if (bad) { bad.focus(); }
       return;
     }
     errorMsg.style.display = 'none';
+    document.getElementById('submitted').value = new Date().toLocaleString('en-GB');
     btn.disabled = true;
     btn.textContent = 'Sending';
-
-    var body = new URLSearchParams();
-    new FormData(form).forEach(function (v, k) { body.append(k, v); });
-    body.append('submitted', new Date().toLocaleString('en-GB'));
-
-    fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: body })
-      .then(done).catch(done);
+    sent = true;
+    setTimeout(showThanks, 6000);
   });
 
-  function done() {
+  sink.addEventListener('load', function () {
+    if (sent) { showThanks(); }
+  });
+
+  function showThanks() {
+    if (!sent) { return; }
+    sent = false;
     form.style.display = 'none';
     document.getElementById('thanks').style.display = 'block';
     document.getElementById('start').scrollIntoView({ behavior: 'smooth', block: 'center' });
